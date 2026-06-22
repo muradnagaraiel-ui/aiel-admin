@@ -43,6 +43,7 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
     { title: 'Courses', href: '/admin/courses', icon: BookOpen },
     { title: 'Gallery', href: '/admin/gallery', icon: ImageIcon },
     { title: 'Testimonials', href: '/admin/testimonials', icon: Star },
+    { title: 'Seminars', href: '/admin/Seminar', icon: LayoutDashboard },
   ];
 
   return (
