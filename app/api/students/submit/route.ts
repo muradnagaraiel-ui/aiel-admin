@@ -1,50 +1,59 @@
 import { NextRequest, NextResponse } from 'next/server';
-// import { dbConnect } from '@/lib/db'; // Agar database connection wrapper use kar rahe ho
+// import { dbConnect } from '@/lib/db'; 
 import Enquiry from '@/models/Enquiry';
 
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
     
-    // Destructuring frontend formData
+    // ─── PURE SYNC WITH ENQUIRYMODAL PAYLOAD ───
     const { 
       studentName, 
       fatherName, 
-      mobileNumber, 
-      whatsappNumber, 
-      enquiryDate, 
+      mobileNumber, // Fallback safe parsing check
+      mobile,       // Direct base payload variables mapping 
+      whatsappNumber,
+      whatsapp,
+      dob,          // <─── AAPKE MODAL SE AAYA HUA EXACT DOB LOG
       gender, 
       qualification, 
       courseType, 
-      courseName, 
+      courseName,   // Fallback safe parsing check
+      course,       // Direct base payload variables mapping
       address, 
       query, 
-      reason 
+      reason,       // Fallback safe parsing check
+      whyDoYouWantThis 
     } = body;
 
-    // Field Validation
-    if (!studentName || !mobileNumber || !courseType || !courseName || !qualification) {
+    // Normalizing properties value pointers safely
+    const finalMobile = mobile || mobileNumber;
+    const finalCourse = course || courseName;
+    const finalReason = whyDoYouWantThis || reason;
+
+    // Strict Field Validation matching front-end criteria
+    if (!studentName || !finalMobile || !courseType || !finalCourse || !qualification || !dob) {
       return NextResponse.json(
-        { success: false, message: 'Missing required registry parameters.' },
+        { success: false, message: 'Missing crucial registry validation parameters.' },
         { status: 400 }
       );
     }
 
-    // Creating entry mapping to Mongoose Schema
+    // Creating entry mapping directly to Mongoose Schema
     const newEnquiry = await Enquiry.create({
       studentName,
       fatherName,
-      mobile: mobileNumber,      // Schema mapping
-      whatsapp: whatsappNumber,  // Schema mapping
-      dob: enquiryDate ? new Date(enquiryDate) : undefined,
+      mobile: finalMobile,      
+      whatsapp: whatsapp || whatsappNumber,  
+      dob: new Date(dob), // <─── Bina fallback directly parse ho raha h dynamic ISO standard me
       gender,
       qualification,
       courseType,
-      course: courseName,        // Schema mapping
+      course: finalCourse,        
       address,
       query,
-      whyDoYouWantThis: reason,  // Schema mapping
-      status: 'Pending'          // Default status
+      whyDoYouWantThis: finalReason,  
+      status: 'Pending'          
     });
 
     return NextResponse.json({ 

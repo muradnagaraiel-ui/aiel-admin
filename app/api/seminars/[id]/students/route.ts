@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import Seminar from "@/models/Seminars";
 
-// 1. POST - Array me Naya Student add karein
+// 1. POST - Array me Naya Student add karein (With topicName)
 export async function POST(
   req: NextRequest, 
   context: { params: Promise<{ id: string }> }
@@ -12,10 +12,25 @@ export async function POST(
     const { id } = await context.params;
     
     const body = await req.json();
-    const { name, grammar, pronunciation, confidence, dress, phonetics, content, performance, questions, total } = body;
+    const { 
+      name, 
+      topicName, // Added mapping support here
+      grammar, 
+      pronunciation, 
+      confidence, 
+      dress, 
+      phonetics, 
+      content, 
+      performance, 
+      questions, 
+      total 
+    } = body;
 
     if (!name) {
       return NextResponse.json({ success: false, message: "Student Name required" }, { status: 400 });
+    }
+    if (!topicName) {
+      return NextResponse.json({ success: false, message: "Seminar Topic Title is required" }, { status: 400 });
     }
 
     await connectDB();
@@ -27,6 +42,7 @@ export async function POST(
         $push: {
           students: {
             name,
+            topicName, // Injected to array schema structure
             grammar,
             pronunciation,
             confidence,
@@ -53,7 +69,7 @@ export async function POST(
   }
 }
 
-// 2. PUT - Array ke andar specific Student ki metrics Edit karein
+// 2. PUT - Array ke andar specific Student ki metrics Edit karein (With topicName)
 export async function PUT(
   req: NextRequest, 
   context: { params: Promise<{ id: string }> }
@@ -63,7 +79,20 @@ export async function PUT(
     const { id } = await context.params;
     
     const body = await req.json();
-    const { studentId, name, grammar, pronunciation, confidence, dress, phonetics, content, performance, questions, total } = body;
+    const { 
+      studentId, 
+      name, 
+      topicName, // Added mapping support here
+      grammar, 
+      pronunciation, 
+      confidence, 
+      dress, 
+      phonetics, 
+      content, 
+      performance, 
+      questions, 
+      total 
+    } = body;
 
     if (!studentId) {
       return NextResponse.json({ success: false, message: "Student tracking target ID is missing" }, { status: 400 });
@@ -76,6 +105,7 @@ export async function PUT(
       {
         $set: {
           "students.$.name": name,
+          "students.$.topicName": topicName, // Dynamic set allocation for topic editing
           "students.$.grammar": grammar,
           "students.$.pronunciation": pronunciation,
           "students.$.confidence": confidence,

@@ -28,7 +28,7 @@ export default function EnquiryModal({ open, onClose, mode = 'create', studentDa
     fatherName: '',
     mobileNumber: '',
     whatsappNumber: '',
-    enquiryDate: new Date().toISOString().split('T')[0],
+    dob: '', // ─── CHROMIUM COMPATIBLE DOB STATE (YYYY-MM-DD) ───
     gender: '',
     qualification: '',
     courseType: '',
@@ -55,7 +55,7 @@ export default function EnquiryModal({ open, onClose, mode = 'create', studentDa
           fatherName: studentData.fatherName || '',
           mobileNumber: studentData.mobile || '',
           whatsappNumber: studentData.whatsapp || '',
-          enquiryDate: studentData.dob ? new Date(studentData.dob).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+          dob: studentData.dob ? new Date(studentData.dob).toISOString().split('T')[0] : '', // Safe format mapping
           gender: studentData.gender || '',
           qualification: studentData.qualification || '',
           courseType: studentData.courseType || '',
@@ -68,8 +68,18 @@ export default function EnquiryModal({ open, onClose, mode = 'create', studentDa
         // Regular user clicking 'Enroll' on course landing blocks
         setFormData((prev) => ({
           ...prev,
+          studentName: '',
+          fatherName: '',
+          mobileNumber: '',
+          whatsappNumber: '',
+          dob: '',
+          gender: '',
+          qualification: '',
           courseType: prefill.type,
           courseName: prefill.courseName,
+          address: '',
+          query: '',
+          reason: '',
         }));
       } else {
         // Normal Fresh Create state structure
@@ -78,7 +88,7 @@ export default function EnquiryModal({ open, onClose, mode = 'create', studentDa
           fatherName: '',
           mobileNumber: '',
           whatsappNumber: '',
-          enquiryDate: new Date().toISOString().split('T')[0],
+          dob: '',
           gender: '',
           qualification: '',
           courseType: '',
@@ -103,9 +113,10 @@ export default function EnquiryModal({ open, onClose, mode = 'create', studentDa
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isReadOnly) return; // View mode cannot trigger submits
+    if (isReadOnly) return; 
 
-    if (!formData.studentName || !formData.mobileNumber || !formData.courseName || !formData.courseType || !formData.qualification) {
+    // Validation matching backend strict rule (dob added here)
+    if (!formData.studentName || !formData.mobileNumber || !formData.courseName || !formData.courseType || !formData.qualification || !formData.dob) {
       showToast('Please fill all required fields.', 'error');
       return;
     }
@@ -113,11 +124,27 @@ export default function EnquiryModal({ open, onClose, mode = 'create', studentDa
     try {
       setLoading(true);
 
-      // Router decides target API endpoint based on operation mode
       const url = mode === 'edit' ? `/api/students/update` : `/api/enquiry/submit`;
       const method = mode === 'edit' ? 'PUT' : 'POST';
       
-      const payload = mode === 'edit' ? { id: studentData?._id, ...formData } : formData;
+      // ─── STRICT DATABASE ARCHITECTURE MAPPER ───
+      // Isse backend ko hamesha wahi keys milengi jo uske model mein defined hain
+      const basePayload = {
+        studentName: formData.studentName,
+        fatherName: formData.fatherName,
+        mobile: formData.mobileNumber,
+        whatsapp: formData.whatsappNumber,
+        dob: formData.dob, 
+        gender: formData.gender || undefined,
+        qualification: formData.qualification,
+        courseType: formData.courseType,
+        course: formData.courseName,
+        address: formData.address,
+        query: formData.query,
+        whyDoYouWantThis: formData.reason,
+      };
+
+      const payload = mode === 'edit' ? { id: studentData?._id, ...basePayload } : basePayload;
 
       const res = await fetch(url, {
         method: method,
@@ -243,15 +270,17 @@ export default function EnquiryModal({ open, onClose, mode = 'create', studentDa
               />
             </div>
 
+            {/* ─── DYNAMIC DOB STATE FIELD ─── */}
             <div>
-              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">Enquiry / DOB Date</label>
+              <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">Date of Birth <span className="text-rose-500">*</span></label>
               <input
                 type="date"
-                name="enquiryDate"
-                value={formData.enquiryDate}
+                name="dob"
+                value={formData.dob}
                 onChange={handleChange}
                 disabled={isReadOnly}
                 className="w-full bg-slate-900/60 disabled:bg-slate-950/40 border border-slate-800 focus:border-violet-600 rounded-xl px-4 py-3.5 text-slate-100 text-sm outline-none transition-all disabled:cursor-not-allowed [color-scheme:dark]"
+                required
               />
             </div>
 

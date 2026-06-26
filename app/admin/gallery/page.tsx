@@ -3,6 +3,8 @@
 import { useEffect, useState, useCallback } from 'react';
 import Image from 'next/image';
 import { Plus, Trash2, X, Image as ImageIcon, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { useRouter } from "next/navigation";
+import Cookies from 'js-cookie'; // Isko page ke top par import kar lein
 
 // Toast Types Definition
 type ToastType = 'success' | 'error' | 'loading';
@@ -36,6 +38,17 @@ export default function GalleryPage() {
   const dismissToast = useCallback((id: string) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
+
+   const router = useRouter();
+useEffect(() => {
+  // 1. Check karein ki auth cookie available hai ya nahi
+  const isAuthenticated = Cookies.get('aiel-admin-auth');
+
+  // 2. Agar cookie nahi milti, to instantly home/login page ('/') par bounce karein
+  if (!isAuthenticated) {
+    router.push('/');
+  }
+}, [router]);
 
   const triggerToast = useCallback((type: ToastType, message: string) => {
     const id = Math.random().toString(36).substring(2, 9);

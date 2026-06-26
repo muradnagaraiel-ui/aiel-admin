@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useRouter } from "next/navigation";
+import Cookies from 'js-cookie'; 
 import { Star, Shield, Trash2, CheckCircle2, XCircle, Loader2, AlertCircle, Eye, EyeOff, MessageSquare } from 'lucide-react';
 
 interface AdminTestimonial {
@@ -31,6 +33,17 @@ export default function AdminTestimonials() {
     message: '',
     type: 'success'
   });
+
+     const router = useRouter();
+  useEffect(() => {
+    // 1. Check karein ki auth cookie available hai ya nahi
+    const isAuthenticated = Cookies.get('aiel-admin-auth');
+  
+    // 2. Agar cookie nahi milti, to instantly home/login page ('/') par bounce karein
+    if (!isAuthenticated) {
+      router.push('/');
+    }
+  }, [router]);
 
   // Helper trigger function for Toast Notification
   const triggerToast = (message: string, type: 'success' | 'error' = 'success') => {

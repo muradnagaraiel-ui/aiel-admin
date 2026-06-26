@@ -3,10 +3,24 @@
 import { useState } from "react";
 import StudentsData from "./components/StudentsData";
 import EnquiryModal from "@/components/EnquiryModal"; // Path adjusted perfectly
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import Cookies from 'js-cookie'; 
 
 export default function StudentsPage() {
   const [activeTab, setActiveTab] = useState<"Pending" | "Joined">("Pending");
   const [isAdmitModalOpen, setIsAdmitModalOpen] = useState(false);
+
+     const router = useRouter();
+  useEffect(() => {
+    // 1. Check karein ki auth cookie available hai ya nahi
+    const isAuthenticated = Cookies.get('aiel-admin-auth');
+  
+    // 2. Agar cookie nahi milti, to instantly home/login page ('/') par bounce karein
+    if (!isAuthenticated) {
+      router.push('/');
+    }
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100 p-6 lg:p-10">

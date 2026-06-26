@@ -12,6 +12,8 @@ import {
   LogOut,
   GraduationCap,
   X,
+  Presentation,
+  FileCheck,
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -43,7 +45,9 @@ export default function Sidebar({ open, onClose }: SidebarProps) {
     { title: 'Courses', href: '/admin/courses', icon: BookOpen },
     { title: 'Gallery', href: '/admin/gallery', icon: ImageIcon },
     { title: 'Testimonials', href: '/admin/testimonials', icon: Star },
-    { title: 'Seminars', href: '/admin/Seminar', icon: LayoutDashboard },
+    { title: 'Seminars', href: '/admin/Seminar', icon: Presentation },
+    { title: 'LMC Cards & Certificates', href: '/admin/lmcAndCertificates', icon: FileCheck },
+    
   ];
 
   return (

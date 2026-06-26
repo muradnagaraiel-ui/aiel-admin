@@ -15,7 +15,7 @@ export default function EditStudents({ open, onClose, studentData }: EditProps) 
     fatherName: "",
     mobileNumber: "",
     whatsappNumber: "",
-    enquiryDate: "",
+    dob: "", // ─── UPDATED: SYNCED TO MODEL ARCHITECTURE ───
     gender: "",
     qualification: "",
     courseType: "",
@@ -27,13 +27,13 @@ export default function EditStudents({ open, onClose, studentData }: EditProps) 
 
   // Database updates data lifecycle syncing
   useEffect(() => {
-    if (studentData) {
+    if (studentData && open) {
       setFormData({
         studentName: studentData.studentName || "",
         fatherName: studentData.fatherName || "",
         mobileNumber: studentData.mobile || "",
         whatsappNumber: studentData.whatsapp || "",
-        enquiryDate: studentData.dob ? new Date(studentData.dob).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
+        dob: studentData.dob ? new Date(studentData.dob).toISOString().split("T")[0] : "",
         gender: studentData.gender || "",
         qualification: studentData.qualification || "",
         courseType: studentData.courseType || "coding",
@@ -51,17 +51,35 @@ export default function EditStudents({ open, onClose, studentData }: EditProps) 
     e.preventDefault();
     try {
       setLoading(true);
+
+      // ─── STRICT DATABASE ARCHITECTURE MAPPER ───
+      const payload = {
+        id: studentData?._id,
+        studentName: formData.studentName,
+        fatherName: formData.fatherName,
+        mobile: formData.mobileNumber,
+        whatsapp: formData.whatsappNumber,
+        dob: formData.dob,
+        gender: formData.gender || undefined,
+        qualification: formData.qualification,
+        courseType: formData.courseType,
+        course: formData.courseName,
+        address: formData.address,
+        query: formData.query,
+        whyDoYouWantThis: formData.reason,
+      };
+
       const res = await fetch(`/api/students/update`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: studentData?._id, ...formData }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (data.success) {
         onClose();
       }
     } catch (err) {
-      console.error(err);
+      console.error("Failed to commit live registry updates:", err);
     } finally {
       setLoading(false);
     }
@@ -126,6 +144,87 @@ export default function EditStudents({ open, onClose, studentData }: EditProps) 
           </div>
 
           <div>
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">WhatsApp Number</label>
+            <input
+              type="tel"
+              value={formData.whatsappNumber}
+              onChange={(e) => setFormData({ ...formData, whatsappNumber: e.target.value })}
+              className="w-full bg-slate-900/60 border border-slate-800 focus:border-blue-500 rounded-xl px-4 py-3.5 text-slate-100 text-sm outline-none transition-all placeholder:text-slate-600 focus:shadow-[0_0_15px_rgba(59,130,246,0.1)]"
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">Date of Birth *</label>
+            <input
+              type="date"
+              value={formData.dob}
+              onChange={(e) => setFormData({ ...formData, dob: e.target.value })}
+              className="w-full bg-slate-900/60 border border-slate-800 focus:border-blue-500 rounded-xl px-4 py-3.5 text-slate-100 text-sm outline-none transition-all [color-scheme:dark]"
+              required
+            />
+          </div>
+
+          <div>
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">Select Gender</label>
+            <div className="relative">
+              <select
+                value={formData.gender}
+                onChange={(e) => setFormData({ ...formData, gender: e.target.value })}
+                className="w-full bg-slate-900/60 border border-slate-800 focus:border-blue-500 rounded-xl px-4 py-3.5 text-slate-300 text-sm outline-none transition-all appearance-none"
+              >
+                <option value="" className="bg-slate-950">Choose Option</option>
+                <option value="Male" className="bg-slate-950">Male</option>
+                <option value="Female" className="bg-slate-950">Female</option>
+                <option value="Other" className="bg-slate-950">Other</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                <svg className="fill-current h-4 w-4" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5H7z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">Qualification *</label>
+            <div className="relative">
+              <select
+                value={formData.qualification}
+                onChange={(e) => setFormData({ ...formData, qualification: e.target.value })}
+                className="w-full bg-slate-900/60 border border-slate-800 focus:border-blue-500 rounded-xl px-4 py-3.5 text-slate-300 text-sm outline-none transition-all appearance-none"
+                required
+              >
+                <option value="" className="bg-slate-950">Select current status</option>
+                <option value="10th Pass" className="bg-slate-950">10th Pass</option>
+                <option value="12th Pass" className="bg-slate-950">12th Pass</option>
+                <option value="Graduate" className="bg-slate-950">Graduate</option>
+                <option value="Post-Graduate" className="bg-slate-950">Post-Graduate</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                <svg className="fill-current h-4 w-4" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5H7z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">Course Stream Type *</label>
+            <div className="relative">
+              <select
+                value={formData.courseType}
+                onChange={(e) => setFormData({ ...formData, courseType: e.target.value })}
+                className="w-full bg-slate-900/60 border border-slate-800 focus:border-blue-500 rounded-xl px-4 py-3.5 text-slate-300 text-sm outline-none transition-all appearance-none"
+                required
+              >
+                <option value="" className="bg-slate-950">Course Type</option>
+                <option value="computer" className="bg-slate-950">Computer</option>
+                <option value="english" className="bg-slate-950">English</option>
+                <option value="coding" className="bg-slate-950">Coding</option>
+              </select>
+              <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-slate-500">
+                <svg className="fill-current h-4 w-4" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5H7z"/></svg>
+              </div>
+            </div>
+          </div>
+
+          <div className="md:col-span-2">
             <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">Course Identity Name *</label>
             <input
               type="text"
@@ -142,6 +241,26 @@ export default function EditStudents({ open, onClose, studentData }: EditProps) 
               rows={2}
               value={formData.address}
               onChange={(e) => setFormData({ ...formData, address: e.target.value })}
+              className="w-full bg-slate-900/60 border border-slate-800 focus:border-blue-500 rounded-xl px-4 py-3.5 text-slate-100 text-sm outline-none transition-all resize-none placeholder:text-slate-600 focus:shadow-[0_0_15px_rgba(59,130,246,0.1)]"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">Any Specific Queries?</label>
+            <textarea
+              rows={2}
+              value={formData.query}
+              onChange={(e) => setFormData({ ...formData, query: e.target.value })}
+              className="w-full bg-slate-900/60 border border-slate-800 focus:border-blue-500 rounded-xl px-4 py-3.5 text-slate-100 text-sm outline-none transition-all resize-none placeholder:text-slate-600 focus:shadow-[0_0_15px_rgba(59,130,246,0.1)]"
+            />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-0.5">Why do you want to pursue this course?</label>
+            <textarea
+              rows={2}
+              value={formData.reason}
+              onChange={(e) => setFormData({ ...formData, reason: e.target.value })}
               className="w-full bg-slate-900/60 border border-slate-800 focus:border-blue-500 rounded-xl px-4 py-3.5 text-slate-100 text-sm outline-none transition-all resize-none placeholder:text-slate-600 focus:shadow-[0_0_15px_rgba(59,130,246,0.1)]"
             />
           </div>

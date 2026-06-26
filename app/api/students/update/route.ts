@@ -4,10 +4,42 @@ import Enquiry from '@/models/Enquiry';
 export async function PUT(req: NextRequest) {
   try {
     const body = await req.json();
-    const { id, studentName, fatherName, mobileNumber, whatsappNumber, enquiryDate, gender, qualification, courseType, courseName, address, query, reason, remarks } = body;
+    
+    // ─── SAFE DESTURCTURING: BOTH FRONTEND LOGICS SUPPORTED ───
+    const { 
+      id, 
+      studentName, 
+      fatherName, 
+      mobileNumber,    // Purane components ke liye
+      mobile,          // Naye EnquiryModal payload se
+      whatsappNumber, 
+      whatsapp,
+      enquiryDate,     // Purane components ke liye
+      dob,             // Naye EnquiryModal payload se (Date of Birth)
+      gender, 
+      qualification, 
+      courseType, 
+      courseName,      // Purane components ke liye
+      course,          // Naye EnquiryModal payload se
+      address, 
+      query, 
+      reason,          // Purane components ke liye
+      whyDoYouWantThis,// Naye EnquiryModal payload se
+      remarks 
+    } = body;
 
-    if (!id || !studentName || !mobileNumber || !courseType || !courseName || !qualification) {
-      return NextResponse.json({ success: false, message: 'Required core registry attributes missing' }, { status: 400 });
+    // Fallback normalizers (Jo bhi data present ho, use pull karein)
+    const finalMobile = mobile || mobileNumber;
+    const finalCourse = course || courseName;
+    const finalReason = whyDoYouWantThis || reason;
+    const finalDob = dob || enquiryDate;
+
+    // Strict Field Validation
+    if (!id || !studentName || !finalMobile || !courseType || !finalCourse || !qualification) {
+      return NextResponse.json({ 
+        success: false, 
+        message: 'Required core registry attributes missing or structurally invalid' 
+      }, { status: 400 });
     }
 
     // Mapping structural updates flawlessly to sync with mongoose Schema signatures
@@ -16,16 +48,16 @@ export async function PUT(req: NextRequest) {
       {
         studentName,
         fatherName,
-        mobile: mobileNumber, // Database parameter matches 'mobile'
-        whatsapp: whatsappNumber, // Database parameter matches 'whatsapp'
-        dob: enquiryDate ? new Date(enquiryDate) : undefined, // Database schema signature updates
+        mobile: finalMobile, 
+        whatsapp: whatsapp || whatsappNumber, 
+        dob: finalDob ? new Date(finalDob) : undefined, // <─── Dob parse handler 100% stable
         gender,
         qualification,
         courseType,
-        course: courseName, // Database schema architecture uses 'course'
+        course: finalCourse, 
         address,
         query,
-        whyDoYouWantThis: reason, // Database matching parameter mapping
+        whyDoYouWantThis: finalReason, 
         remarks,
       },
       { new: true, runValidators: true }

@@ -3,6 +3,8 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { Plus, Trash2, X } from 'lucide-react';
+import { useRouter } from "next/navigation";
+import Cookies from 'js-cookie'; 
 
 interface HeroSlide {
   _id: string;
@@ -18,6 +20,17 @@ export default function HeroSliderPage() {
 
   const [name, setName] = useState('');
   const [image, setImage] = useState<File | null>(null);
+
+     const router = useRouter();
+  useEffect(() => {
+    // 1. Check karein ki auth cookie available hai ya nahi
+    const isAuthenticated = Cookies.get('aiel-admin-auth');
+  
+    // 2. Agar cookie nahi milti, to instantly home/login page ('/') par bounce karein
+    if (!isAuthenticated) {
+      router.push('/');
+    }
+  }, [router]);
 
 const fetchSlides = async () => {
   try {

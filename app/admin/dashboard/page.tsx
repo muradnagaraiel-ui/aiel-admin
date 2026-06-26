@@ -1,11 +1,27 @@
+"use client";
+
 import {
   Users,
   BookOpen,
   ImageIcon,
   Star,
-} from "lucide-react";
+} from "lucide-react";;
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import Cookies from 'js-cookie'; // Isko page ke top par import kar lein
+
 
 export default function DashboardPage() {
+  const router = useRouter();
+useEffect(() => {
+  // 1. Check karein ki auth cookie available hai ya nahi
+  const isAuthenticated = Cookies.get('aiel-admin-auth');
+
+  // 2. Agar cookie nahi milti, to instantly home/login page ('/') par bounce karein
+  if (!isAuthenticated) {
+    router.push('/');
+  }
+}, [router]);
   const stats = [
     {
       title: "Demo Requests",
